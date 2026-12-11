@@ -1,0 +1,28 @@
+[Unit]
+Description=THANOS CRYPTO — backend (API + motor paper trading)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=thanos
+Group=thanos
+WorkingDirectory=/opt/thanos-crypto/backend
+EnvironmentFile=/opt/thanos-crypto/.env
+ExecStart=/opt/thanos-crypto/backend/.venv/bin/uvicorn app.main:app --host ${API_HOST} --port ${API_PORT}
+ExecStartPre=/usr/bin/flock -n /opt/thanos-crypto/.thanos.lock true
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=thanos-backend
+
+# endurecimento — usuário sem privilégios, FS somente leitura exceto dados
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/thanos-crypto/backend /opt/thanos-crypto/backups
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
